@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}ページが見つかりません - フェイスシート管理システム{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="error-page text-center">
+                <div class="error-icon">
+                    <i class="fas fa-search fa-5x text-muted"></i>
+                </div>
+                
+                <h1 class="error-code">404</h1>
+                <h2 class="error-title">ページが見つかりません</h2>
+                
+                <p class="error-description">
+                    お探しのページは存在しないか、移動された可能性があります。<br>
+                    URLを確認するか、以下のリンクからアクセスしてください。
+                </p>
+                
+                <div class="error-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-home"></i> ホームに戻る
+                    </a>
+                    
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('backup_page') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-database"></i> バックアップ管理
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <div class="error-help mt-4">
+                    <h5>よくアクセスされるページ</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{{ url_for('index') }}"><i class="fas fa-user-friends"></i> フェイスシート管理</a></li>
+                        {% if current_user.is_authenticated and current_user.has_permission('backup') %}
+                        <li><a href="{{ url_for('backup_page') }}"><i class="fas fa-database"></i> バックアップ・復元</a></li>
+                        {% endif %}
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('auth.profile') }}"><i class="fas fa-user"></i> プロフィール設定</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    padding: 50px 0;
+}
+
+.error-icon {
+    margin-bottom: 30px;
+}
+
+.error-code {
+    font-size: 6rem;
+    font-weight: bold;
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.error-title {
+    color: #343a40;
+    margin-bottom: 20px;
+}
+
+.error-description {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.error-actions {
+    margin-bottom: 40px;
+}
+
+.error-actions .btn {
+    margin: 0 10px;
+}
+
+.error-help {
+    padding-top: 20px;
+    border-top: 1px solid #dee2e6;
+}
+
+.error-help h5 {
+    color: #495057;
+    margin-bottom: 15px;
+}
+
+.error-help ul li {
+    margin: 8px 0;
+}
+
+.error-help ul li a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.error-help ul li a:hover {
+    text-decoration: underline;
+}
+
+.error-help ul li a i {
+    margin-right: 8px;
+    width: 16px;
+}
+</style>
+{% endblock %}

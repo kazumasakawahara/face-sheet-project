@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}バックアップ管理 - 知的障害者支援フェイスシート{% endblock %}
+
+{% block extra_css %}
+<style>
+    .backup-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .backup-section {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        padding: 25px;
+    }
+    
+    .backup-section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #4CAF50;
+    }
+    
+    .backup-controls {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .backup-btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .backup-btn.primary {
+        background: #4CAF50;
+        color: white;
+    }
+    
+    .backup-btn.secondary {
+        background: #2196F3;
+        color: white;
+    }
+    
+    .backup-btn.danger {
+        background: #f44336;
+        color: white;
+    }
+    
+    .backup-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .backup-list {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    
+    .backup-list th,
+    .backup-list td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .backup-list th {
+        background: #f5f5f5;
+        font-weight: bold;
+    }
+    
+    .backup-list tr:hover {
+        background: #f9f9f9;
+    }
+    
+    .file-upload {
+        border: 2px dashed #4CAF50;
+        border-radius: 8px;
+        padding: 30px;
+        text-align: center;
+        background: #f9f9f9;
+        transition: all 0.3s ease;
+    }
+    
+    .file-upload:hover {
+        background: #f0f8f0;
+        border-color: #45a049;
+    }
+    
+    .file-upload input[type="file"] {
+        display: none;
+    }
+    
+    .file-upload label {
+        cursor: pointer;
+        color: #4CAF50;
+        font-weight: bold;
+    }
+    
+    .restore-options {
+        display: flex;
+        gap: 15px;
+        margin: 15px 0;
+        align-items: center;
+    }
+    
+    .restore-options label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 20px;
+        background: #f0f0f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 10px 0;
+        display: none;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: #4CAF50;
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+    
+    .backup-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, #4CAF50, #45a049);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 2em;
+    }
+    
+    .stat-card p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+        display: none;
+    }
+    
+    .alert.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .alert.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .alert.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+    
+    .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .loading-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #4CAF50;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="backup-container">
+    <div class="header">
+        <h1>🗂️ バックアップ管理</h1>
+        <p>フェイスシートデータのバックアップ・復元機能</p>
+        <a href="/" class="backup-btn secondary">📋 フェイスシートに戻る</a>
+    </div>
+    
+    <!-- アラート表示エリア -->
+    <div id="alertArea"></div>
+    
+    <!-- 統計情報 -->
+    <div class="backup-section">
+        <h2>📊 バックアップ統計</h2>
+        <div class="backup-stats">
+            <div class="stat-card">
+                <h3 id="totalBackups">-</h3>
+                <p>バックアップファイル数</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalSize">-</h3>
+                <p>総サイズ</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="lastBackup">-</h3>
+                <p>最終バックアップ</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- バックアップ作成 -->
+    <div class="backup-section">
+        <h2>📦 バックアップ作成</h2>
+        <div class="backup-controls">
+            <button class="backup-btn primary" onclick="createFullBackup()">
+                🗃️ 完全バックアップ作成
+            </button>
+            <button class="backup-btn secondary" onclick="showIndividualBackupDialog()">
+                📄 個別バックアップ作成
+            </button>
+            <button class="backup-btn secondary" onclick="refreshBackupList()">
+                🔄 リスト更新
+            </button>
+        </div>
+        
+        <!-- 個別バックアップ用のダイアログ -->
+        <div id="individualBackupDialog" style="display: none; margin-top: 15px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9;">
+            <h3>個別バックアップの作成</h3>
+            <div style="margin-bottom: 10px;">
+                <label for="individualUserId">利用者ID:</label>
+                <input type="text" id="individualUserId" placeholder="利用者IDを入力してください" style="margin-left: 10px; padding: 5px;">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="individualBackupName">バックアップ名（オプション）:</label>
+                <input type="text" id="individualBackupName" placeholder="任意のバックアップ名" style="margin-left: 10px; padding: 5px;">
+            </div>
+            <div>
+                <button class="backup-btn primary" onclick="createIndividualBackup()">作成</button>
+                <button class="backup-btn" onclick="hideIndividualBackupDialog()" style="background: #666; color: white;">キャンセル</button>
+            </div>
+        </div>
+        
+        <!-- ローディング表示 -->
+        <div id="loadingArea" class="loading">
+            <div class="loading-spinner"></div>
+            <p>処理中...</p>
+        </div>
+    </div>
+    
+    <!-- バックアップ復元 -->
+    <div class="backup-section">
+        <h2>📥 バックアップ復元</h2>
+        <div class="file-upload" onclick="document.getElementById('restoreFile').click()">
+            <input type="file" id="restoreFile" accept=".zip,.json" onchange="handleFileSelect(this)">
+            <label for="restoreFile">
+                📁 バックアップファイルを選択<br>
+                <small>ZIPファイルまたはJSONファイル</small>
+            </label>
+        </div>
+        
+        <div id="restoreControls" style="display: none;">
+            <div class="restore-options">
+                <strong>復元モード:</strong>
+                <label>
+                    <input type="radio" name="restoreMode" value="replace" checked>
+                    完全置換（既存データを削除）
+                </label>
+                <label>
+                    <input type="radio" name="restoreMode" value="merge">
+                    マージ（重複をスキップ）
+                </label>
+            </div>
+            <button class="backup-btn primary" onclick="restoreBackup()">
+                📥 復元実行
+            </button>
+        </div>
+        
+        <div class="progress-bar" id="restoreProgress">
+            <div class="progress-fill"></div>
+        </div>
+    </div>
+    
+    <!-- バックアップ一覧 -->
+    <div class="backup-section">
+        <h2>📋 バックアップファイル一覧</h2>
+        <table class="backup-list">
+            <thead>
+                <tr>
+                    <th>ファイル名</th>
+                    <th>種類</th>
+                    <th>サイズ</th>
+                    <th>作成日時</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="backupListBody">
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #666;">読み込み中...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/backup.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- アクセシビリティ向上：スキップリンク -->
+<a href="#main-content" class="skip-link">メインコンテンツにスキップ</a>
+<a href="#search-section" class="skip-link">検索機能にスキップ</a>
+<a href="#form-section" class="skip-link">フォーム入力にスキップ</a>
+
+<header class="header" id="main-content" role="banner">
+    <div class="date-indicator" id="currentDate"></div>
+    <h1>🤝 知的障害者支援フェイスシート</h1>
+    <p>個別支援計画のための包括的情報管理システム</p>
+    
+    <!-- ナビゲーションメニュー -->
+    <div style="margin: 15px 0;">
+        <a href="/backup" style="display: inline-block; padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; margin-right: 10px;">🗂️ バックアップ管理</a>
+        <button onclick="exportListToPDF()" style="display: inline-block; padding: 10px 20px; background: #FF9800; color: white; border: none; border-radius: 5px; margin-right: 10px; cursor: pointer;">📄 一覧表PDF出力</button>
+    </div>
+    
+    <!-- 検索機能 -->
+    <section class="search-container" id="search-section" role="search" aria-label="利用者検索">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 氏名、ID、障害区分、手帳等で検索..." />
+            <div class="search-filters">
+                <select id="searchCategory">
+                    <option value="all">全項目</option>
+                    <option value="name">氏名・ふりがな</option>
+                    <option value="id">利用者ID</option>
+                    <option value="basic">基本情報</option>
+                    <option value="disability">障害・医療</option>
+                    <option value="handbook">手帳情報</option>
+                    <option value="staff">担当者情報</option>
+                </select>
+                <button type="button" id="searchBtn" onclick="performSearch()">検索</button>
+                <button type="button" id="clearBtn" onclick="clearSearch()">クリア</button>
+            </div>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </section>
+</header>
+
+<main class="form-container" id="form-section" role="main">
+    <form id="facesheetForm">
+        <!-- 基本情報 -->
+        <div class="section">
+            <h2><span class="section-icon">1</span>基本情報</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="user_id">利用者ID（UUID）</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="user_id" name="user_id" readonly style="background-color: #f0f0f0; cursor: not-allowed; flex: 1;">
+                        <button type="button" onclick="generateNewUUID()" style="padding: 12px 20px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap;">新規生成</button>
+                    </div>
+                    <small style="color: #666; font-size: 12px; margin-top: 5px; display: block;">※ システム管理用の一意識別子です。データベース連携時に使用されます。</small>
+                </div>
+                <div class="form-group">
+                    <label for="name">氏名 <span class="required-mark" aria-label="必須項目">*</span></label>
+                    <input type="text" id="name" name="name" required aria-required="true" aria-describedby="name-error">
+                    <div id="name-error" class="error-message" aria-live="polite"></div>
+                </div>
+                <div class="form-group">
+                    <label for="furigana">ふりがな</label>
+                    <input type="text" id="furigana" name="furigana">
+                </div>
+                <div class="form-group">
+                    <label for="birthdate">生年月日</label>
+                    <input type="date" id="birthdate" name="birthdate" onchange="calculateAge()">
+                </div>
+                <div class="form-group">
+                    <label for="age">年齢（自動計算）</label>
+                    <input type="number" id="age" name="age" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
+                </div>
+                <div class="form-group">
+                    <label for="gender">性別</label>
+                    <select id="gender" name="gender">
+                        <option value="">選択してください</option>
+                        <option value="男性">男性</option>
+                        <option value="女性">女性</option>
+                        <option value="その他">その他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="disability_grade">障害支援区分</label>
+                    <select id="disability_grade" name="disability_grade">
+                        <option value="">選択してください</option>
+                        <option value="区分1">区分1</option>
+                        <option value="区分2">区分2</option>
+                        <option value="区分3">区分3</option>
+                        <option value="区分4">区分4</option>
+                        <option value="区分5">区分5</option>
+                        <option value="区分6">区分6</option>
+                        <option value="未判定">未判定</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="support_grade_date">支援区分認定日</label>
+                    <input type="date" id="support_grade_date" name="support_grade_date">
+                </div>
+                <div class="form-group">
+                    <label for="support_grade_authority">支援区分認定機関</label>
+                    <select id="support_grade_authority" name="support_grade_authority">
+                        <option value="">選択してください</option>
+                    </select>
+                    <input type="text" id="support_grade_authority_other" name="support_grade_authority_other" placeholder="その他の機関名を入力" style="display: none; margin-top: 5px;">
+                </div>
+                <div class="form-group">
+                    <label for="support_grade_expiry">支援区分有効期限</label>
+                    <input type="date" id="support_grade_expiry" name="support_grade_expiry">
+                </div>
+                <div class="form-group full-width">
+                    <label for="address">住所</label>
+                    <input type="text" id="address" name="address">
+                </div>
+                <div class="form-group">
+                    <label for="phone">電話番号</label>
+                    <input type="tel" id="phone" name="phone">
+                </div>
+                <div class="form-group">
+                    <label for="guardian">保護者・家族</label>
+                    <input type="text" id="guardian" name="guardian">
+                </div>
+            </div>
+        </div>
+
+        <!-- 障害者手帳情報 -->
+        <div class="section">
+            <h2><span class="section-icon">📋</span>障害者手帳情報</h2>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="handbook_types">所持手帳（複数選択可）</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="handbook_physical" name="handbook_types" value="身体障害者手帳">
+                            <label for="handbook_physical">身体障害者手帳</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="handbook_intellectual" name="handbook_types" value="療育手帳">
+                            <label for="handbook_intellectual">療育手帳</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="handbook_mental" name="handbook_types" value="精神障害者保健福祉手帳">
+                            <label for="handbook_mental">精神障害者保健福祉手帳</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="handbook_none" name="handbook_types" value="なし">
+                            <label for="handbook_none">手帳なし</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 身体障害者手帳 -->
+            <div id="physical_handbook_details" class="handbook-details" style="display: none;">
+                <h3 style="color: #4CAF50; margin: 20px 0 15px 0;">身体障害者手帳詳細</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="physical_handbook_number">手帳番号</label>
+                        <input type="text" id="physical_handbook_number" name="physical_handbook_number">
+                    </div>
+                    <div class="form-group">
+                        <label for="physical_handbook_grade">等級</label>
+                        <select id="physical_handbook_grade" name="physical_handbook_grade">
+                            <option value="">選択してください</option>
+                            <option value="1級">1級</option>
+                            <option value="2級">2級</option>
+                            <option value="3級">3級</option>
+                            <option value="4級">4級</option>
+                            <option value="5級">5級</option>
+                            <option value="6級">6級</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="physical_handbook_issue_date">交付日</label>
+                        <input type="date" id="physical_handbook_issue_date" name="physical_handbook_issue_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="physical_handbook_authority">交付機関</label>
+                        <select id="physical_handbook_authority" name="physical_handbook_authority">
+                            <option value="">選択してください</option>
+                        </select>
+                        <input type="text" id="physical_handbook_authority_other" name="physical_handbook_authority_other" placeholder="その他の機関名を入力" style="display: none; margin-top: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="physical_handbook_expiry">有効期限</label>
+                        <input type="date" id="physical_handbook_expiry" name="physical_handbook_expiry">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="physical_disability_details">障害名・部位</label>
+                        <textarea id="physical_disability_details" name="physical_disability_details" placeholder="例：両下肢機能全廃、視覚障害等"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 療育手帳 -->
+            <div id="intellectual_handbook_details" class="handbook-details" style="display: none;">
+                <h3 style="color: #4CAF50; margin: 20px 0 15px 0;">療育手帳詳細</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="intellectual_handbook_number">手帳番号</label>
+                        <input type="text" id="intellectual_handbook_number" name="intellectual_handbook_number">
+                    </div>
+                    <div class="form-group">
+                        <label for="intellectual_handbook_grade">判定</label>
+                        <select id="intellectual_handbook_grade" name="intellectual_handbook_grade">
+                            <option value="">選択してください</option>
+                            <option value="A（重度）">A（重度）</option>
+                            <option value="B（中度・軽度）">B（中度・軽度）</option>
+                            <option value="最重度">最重度</option>
+                            <option value="重度">重度</option>
+                            <option value="中度">中度</option>
+                            <option value="軽度">軽度</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="intellectual_handbook_issue_date">交付日</label>
+                        <input type="date" id="intellectual_handbook_issue_date" name="intellectual_handbook_issue_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="intellectual_handbook_authority">交付機関</label>
+                        <select id="intellectual_handbook_authority" name="intellectual_handbook_authority">
+                            <option value="">選択してください</option>
+                        </select>
+                        <input type="text" id="intellectual_handbook_authority_other" name="intellectual_handbook_authority_other" placeholder="その他の機関名を入力" style="display: none; margin-top: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="intellectual_handbook_expiry">有効期限</label>
+                        <input type="date" id="intellectual_handbook_expiry" name="intellectual_handbook_expiry">
+                    </div>
+                    <div class="form-group">
+                        <label for="intellectual_next_assessment">次回判定予定日</label>
+                        <input type="date" id="intellectual_next_assessment" name="intellectual_next_assessment">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 精神障害者保健福祉手帳 -->
+            <div id="mental_handbook_details" class="handbook-details" style="display: none;">
+                <h3 style="color: #4CAF50; margin: 20px 0 15px 0;">精神障害者保健福祉手帳詳細</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="mental_handbook_number">手帳番号</label>
+                        <input type="text" id="mental_handbook_number" name="mental_handbook_number">
+                    </div>
+                    <div class="form-group">
+                        <label for="mental_handbook_grade">等級</label>
+                        <select id="mental_handbook_grade" name="mental_handbook_grade">
+                            <option value="">選択してください</option>
+                            <option value="1級">1級</option>
+                            <option value="2級">2級</option>
+                            <option value="3級">3級</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mental_handbook_issue_date">交付日</label>
+                        <input type="date" id="mental_handbook_issue_date" name="mental_handbook_issue_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="mental_handbook_authority">交付機関</label>
+                        <select id="mental_handbook_authority" name="mental_handbook_authority">
+                            <option value="">選択してください</option>
+                        </select>
+                        <input type="text" id="mental_handbook_authority_other" name="mental_handbook_authority_other" placeholder="その他の機関名を入力" style="display: none; margin-top: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="mental_handbook_expiry">有効期限</label>
+                        <input type="date" id="mental_handbook_expiry" name="mental_handbook_expiry">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="mental_disability_details">診断名</label>
+                        <textarea id="mental_disability_details" name="mental_disability_details" placeholder="手帳に記載された診断名"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 障害・医療情報 -->
+        <div class="section">
+            <h2><span class="section-icon">2</span>障害・医療情報</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="disability_type">障害種別</label>
+                    <select id="disability_type" name="disability_type">
+                        <option value="">選択してください</option>
+                        <option value="知的障害">知的障害</option>
+                        <option value="身体障害">身体障害</option>
+                        <option value="精神障害">精神障害</option>
+                        <option value="発達障害">発達障害</option>
+                        <option value="重複障害">重複障害</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="iq_level">IQ・知能レベル</label>
+                    <input type="text" id="iq_level" name="iq_level" placeholder="例：IQ50、軽度、中度等">
+                </div>
+                <div class="form-group full-width">
+                    <label for="medical_diagnosis">医学的診断名</label>
+                    <textarea id="medical_diagnosis" name="medical_diagnosis" placeholder="正式な診断名や併存する疾患を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="medications">服薬情報</label>
+                    <textarea id="medications" name="medications" placeholder="薬剤名、用法用量、副作用等を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="medical_care">医療的ケア</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="medical_tube" name="medical_care" value="経管栄養">
+                            <label for="medical_tube">経管栄養</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="medical_suction" name="medical_care" value="痰吸引">
+                            <label for="medical_suction">痰吸引</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="medical_oxygen" name="medical_care" value="酸素吸入">
+                            <label for="medical_oxygen">酸素吸入</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="medical_seizure" name="medical_care" value="てんかん発作対応">
+                            <label for="medical_seizure">てんかん発作対応</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="medical_insulin" name="medical_care" value="インスリン注射">
+                            <label for="medical_insulin">インスリン注射</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="medical_none" name="medical_care" value="なし">
+                            <label for="medical_none">特になし</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日常生活動作（ADL） -->
+        <div class="section">
+            <h2><span class="section-icon">3</span>日常生活動作（ADL）</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="mobility">移動</label>
+                    <select id="mobility" name="mobility">
+                        <option value="">選択してください</option>
+                        <option value="自立">自立</option>
+                        <option value="一部介助">一部介助</option>
+                        <option value="全介助">全介助</option>
+                        <option value="車椅子使用">車椅子使用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eating">食事</label>
+                    <select id="eating" name="eating">
+                        <option value="">選択してください</option>
+                        <option value="自立">自立</option>
+                        <option value="見守り">見守り</option>
+                        <option value="一部介助">一部介助</option>
+                        <option value="全介助">全介助</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="toilet">排泄</label>
+                    <select id="toilet" name="toilet">
+                        <option value="">選択してください</option>
+                        <option value="自立">自立</option>
+                        <option value="見守り">見守り</option>
+                        <option value="一部介助">一部介助</option>
+                        <option value="おむつ使用">おむつ使用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bathing">入浴</label>
+                    <select id="bathing" name="bathing">
+                        <option value="">選択してください</option>
+                        <option value="自立">自立</option>
+                        <option value="見守り">見守り</option>
+                        <option value="一部介助">一部介助</option>
+                        <option value="全介助">全介助</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dressing">更衣</label>
+                    <select id="dressing" name="dressing">
+                        <option value="">選択してください</option>
+                        <option value="自立">自立</option>
+                        <option value="見守り">見守り</option>
+                        <option value="一部介助">一部介助</option>
+                        <option value="全介助">全介助</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="grooming">整容</label>
+                    <select id="grooming" name="grooming">
+                        <option value="">選択してください</option>
+                        <option value="自立">自立</option>
+                        <option value="見守り">見守り</option>
+                        <option value="一部介助">一部介助</option>
+                        <option value="全介助">全介助</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group full-width">
+                <label for="adl_notes">ADL特記事項</label>
+                <textarea id="adl_notes" name="adl_notes" placeholder="具体的な介助方法、注意点、本人の好み等を記載"></textarea>
+            </div>
+        </div>
+
+        <!-- コミュニケーション -->
+        <div class="section">
+            <h2><span class="section-icon">4</span>コミュニケーション</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="verbal_understanding">言語理解</label>
+                    <select id="verbal_understanding" name="verbal_understanding">
+                        <option value="">選択してください</option>
+                        <option value="良好">良好</option>
+                        <option value="簡単な指示理解可">簡単な指示理解可</option>
+                        <option value="視覚的手がかり必要">視覚的手がかり必要</option>
+                        <option value="困難">困難</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="verbal_expression">言語表出</label>
+                    <select id="verbal_expression" name="verbal_expression">
+                        <option value="">選択してください</option>
+                        <option value="明瞭な発語">明瞭な発語</option>
+                        <option value="単語レベル">単語レベル</option>
+                        <option value="身振り中心">身振り中心</option>
+                        <option value="発語なし">発語なし</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="communication_tools">使用するコミュニケーション手段</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="comm_verbal" name="communication_tools" value="音声言語">
+                            <label for="comm_verbal">音声言語</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="comm_gesture" name="communication_tools" value="身振り・サイン">
+                            <label for="comm_gesture">身振り・サイン</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="comm_picture" name="communication_tools" value="絵カード">
+                            <label for="comm_picture">絵カード</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="comm_writing" name="communication_tools" value="文字・筆談">
+                            <label for="comm_writing">文字・筆談</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="comm_device" name="communication_tools" value="コミュニケーション機器">
+                            <label for="comm_device">コミュニケーション機器</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label for="communication_notes">コミュニケーション特記事項</label>
+                    <textarea id="communication_notes" name="communication_notes" placeholder="効果的なコミュニケーション方法、注意点等を記載"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 行動特性 -->
+        <div class="section">
+            <h2><span class="section-icon">5</span>行動特性</h2>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="positive_behaviors">強み・好ましい行動</label>
+                    <textarea id="positive_behaviors" name="positive_behaviors" placeholder="得意なこと、好きなこと、良い行動パターン等を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="challenging_behaviors">課題となる行動</label>
+                    <textarea id="challenging_behaviors" name="challenging_behaviors" placeholder="支援が必要な行動、注意が必要な行動等を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="behavior_triggers">行動のきっかけ・要因</label>
+                    <textarea id="behavior_triggers" name="behavior_triggers" placeholder="行動が起こりやすい状況、環境要因等を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="effective_strategies">効果的な対応方法</label>
+                    <textarea id="effective_strategies" name="effective_strategies" placeholder="うまくいった対応方法、予防策等を記載"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 社会生活 -->
+        <div class="section">
+            <h2><span class="section-icon">6</span>社会生活・余暇</h2>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="hobbies">趣味・余暇活動</label>
+                    <textarea id="hobbies" name="hobbies" placeholder="好きな活動、趣味、余暇の過ごし方等を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="social_skills">社会性・対人関係</label>
+                    <textarea id="social_skills" name="social_skills" placeholder="他者との関わり方、社会的スキル等を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="work_activities">作業・活動</label>
+                    <textarea id="work_activities" name="work_activities" placeholder="得意な作業、参加している活動等を記載"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 支援目標・計画 -->
+        <div class="section">
+            <h2><span class="section-icon">7</span>支援目標・計画</h2>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="short_term_goals">短期目標（6ヶ月）</label>
+                    <textarea id="short_term_goals" name="short_term_goals" placeholder="具体的で実現可能な短期目標を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="long_term_goals">長期目標（1年以上）</label>
+                    <textarea id="long_term_goals" name="long_term_goals" placeholder="将来的な目標、方向性を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="support_methods">具体的支援方法</label>
+                    <textarea id="support_methods" name="support_methods" placeholder="目標達成のための具体的な支援方法、アプローチを記載"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="priority_level">支援優先度</label>
+                    <div class="priority-buttons">
+                        <button type="button" class="priority-btn high" onclick="setPriority('高', this)">高</button>
+                        <button type="button" class="priority-btn medium" onclick="setPriority('中', this)">中</button>
+                        <button type="button" class="priority-btn low" onclick="setPriority('低', this)">低</button>
+                    </div>
+                    <input type="hidden" id="priority_level" name="priority_level">
+                </div>
+            </div>
+        </div>
+
+        <!-- 緊急時対応 -->
+        <div class="section emergency-section">
+            <h2><span class="section-icon">🚨</span>緊急時対応</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="emergency_contact1">緊急連絡先1</label>
+                    <input type="text" id="emergency_contact1" name="emergency_contact1" placeholder="名前・続柄・電話番号">
+                </div>
+                <div class="form-group">
+                    <label for="emergency_contact2">緊急連絡先2</label>
+                    <input type="text" id="emergency_contact2" name="emergency_contact2" placeholder="名前・続柄・電話番号">
+                </div>
+                <div class="form-group">
+                    <label for="hospital">かかりつけ医療機関</label>
+                    <input type="text" id="hospital" name="hospital" placeholder="病院名・診療科・電話番号">
+                </div>
+                <div class="form-group">
+                    <label for="insurance_number">保険証番号</label>
+                    <input type="text" id="insurance_number" name="insurance_number">
+                </div>
+                <div class="form-group full-width">
+                    <label for="emergency_procedures">緊急時対応手順</label>
+                    <textarea id="emergency_procedures" name="emergency_procedures" placeholder="発作時の対応、パニック時の対応等、具体的な手順を記載"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="risk_factors">リスク要因</label>
+                    <textarea id="risk_factors" name="risk_factors" placeholder="注意すべきリスク要因、危険な状況等を記載"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 記録情報 -->
+        <div class="section">
+            <h2><span class="section-icon">📝</span>記録情報</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="created_date">作成日</label>
+                    <input type="date" id="created_date" name="created_date">
+                </div>
+                <div class="form-group">
+                    <label for="created_by">作成者</label>
+                    <input type="text" id="created_by" name="created_by">
+                </div>
+                <div class="form-group">
+                    <label for="updated_date">更新日</label>
+                    <input type="date" id="updated_date" name="updated_date">
+                </div>
+                <div class="form-group">
+                    <label for="updated_by">更新者</label>
+                    <input type="text" id="updated_by" name="updated_by">
+                </div>
+                <div class="form-group">
+                    <label for="next_review">次回見直し予定日</label>
+                    <input type="date" id="next_review" name="next_review">
+                </div>
+                <div class="form-group">
+                    <label for="case_manager">担当ケースマネージャー</label>
+                    <input type="text" id="case_manager" name="case_manager">
+                </div>
+                <div class="form-group full-width">
+                    <label for="additional_notes">その他特記事項</label>
+                    <textarea id="additional_notes" name="additional_notes" placeholder="その他重要な情報、配慮事項等を記載"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button type="button" class="save-btn" onclick="saveData()" 
+                    aria-label="フェイスシートデータを保存">
+                <span class="btn-icon">💾</span>
+                <span class="btn-text">フェイスシート保存</span>
+            </button>
+            <button type="button" class="save-btn preview-btn" onclick="previewPDF(currentFacesheetId)" 
+                    aria-label="PDFプレビューを新しいウィンドウで表示">
+                <span class="btn-icon">👁️</span>
+                <span class="btn-text">PDFプレビュー</span>
+            </button>
+            <button type="button" class="save-btn export-btn" onclick="exportToPDF(currentFacesheetId)" 
+                    aria-label="フェイスシートをPDFファイルとしてダウンロード">
+                <span class="btn-icon">📄</span>
+                <span class="btn-text">PDF出力</span>
+            </button>
+        </div>
+    </form>
+</main>
+{% endblock %}

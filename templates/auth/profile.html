@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}プロフィール - フェイスシート管理システム{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="profile-header mb-4">
+                <h2><i class="fas fa-user-circle"></i> プロフィール</h2>
+                <p class="text-muted">アカウント情報の確認・変更</p>
+            </div>
+            
+            <!-- ユーザー情報カード -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-id-card"></i> ユーザー情報</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">氏名</dt>
+                                <dd class="col-sm-8">{{ user.full_name }}</dd>
+                                
+                                <dt class="col-sm-4">ユーザー名</dt>
+                                <dd class="col-sm-8">{{ user.username }}</dd>
+                                
+                                <dt class="col-sm-4">メールアドレス</dt>
+                                <dd class="col-sm-8">{{ user.email }}</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">権限</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-{{ 'success' if user.role == '管理者' else ('primary' if user.role == '一般職員' else 'secondary') }}">
+                                        {{ user.role }}
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">状態</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                                        {{ '有効' if user.is_active else '無効' }}
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">最終ログイン</dt>
+                                <dd class="col-sm-8">
+                                    {{ user.last_login.strftime('%Y年%m月%d日 %H:%M') if user.last_login else '初回ログイン' }}
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- パスワード変更カード -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-lock"></i> パスワード変更</h5>
+                </div>
+                <div class="card-body">
+                    <form id="passwordChangeForm">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="current_password" class="form-label">現在のパスワード</label>
+                                    <input type="password" class="form-control" id="current_password" name="current_password" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="new_password" class="form-label">新しいパスワード</label>
+                                    <input type="password" class="form-control" id="new_password" name="new_password" required minlength="8">
+                                    <div class="form-text">8文字以上で入力してください</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="confirm_password" class="form-label">パスワード確認</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required minlength="8">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-key"></i> パスワードを変更
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 権限情報カード -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-shield-alt"></i> 権限・利用可能機能</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>基本機能</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    データ閲覧
+                                    <span class="badge bg-success rounded-pill">
+                                        <i class="fas fa-check"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    データ作成・編集
+                                    <span class="badge bg-{{ 'success' if user.has_permission('create') else 'secondary' }} rounded-pill">
+                                        <i class="fas fa-{{ 'check' if user.has_permission('create') else 'times' }}"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    データ削除
+                                    <span class="badge bg-{{ 'success' if user.has_permission('delete') else 'secondary' }} rounded-pill">
+                                        <i class="fas fa-{{ 'check' if user.has_permission('delete') else 'times' }}"></i>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>システム機能</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    バックアップ作成
+                                    <span class="badge bg-{{ 'success' if user.has_permission('backup') else 'secondary' }} rounded-pill">
+                                        <i class="fas fa-{{ 'check' if user.has_permission('backup') else 'times' }}"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    ユーザー管理
+                                    <span class="badge bg-{{ 'success' if user.has_permission('admin') else 'secondary' }} rounded-pill">
+                                        <i class="fas fa-{{ 'check' if user.has_permission('admin') else 'times' }}"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    監査ログ確認
+                                    <span class="badge bg-{{ 'success' if user.has_permission('admin') else 'secondary' }} rounded-pill">
+                                        <i class="fas fa-{{ 'check' if user.has_permission('admin') else 'times' }}"></i>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 最近のアクティビティ -->
+            {% if user.has_permission('admin') %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> 最近のアクティビティ</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">最近の操作履歴は監査ログで確認できます。</p>
+                    <a href="{{ url_for('auth.audit_logs') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-list-alt"></i> 監査ログを確認
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('passwordChangeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {
+        current_password: formData.get('current_password'),
+        new_password: formData.get('new_password'),
+        confirm_password: formData.get('confirm_password')
+    };
+    
+    // パスワード確認
+    if (data.new_password !== data.confirm_password) {
+        alert('新しいパスワードが一致しません');
+        return;
+    }
+    
+    fetch('/auth/change-password', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('パスワードが変更されました');
+            document.getElementById('passwordChangeForm').reset();
+        } else {
+            alert(data.message || 'パスワード変更に失敗しました');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('パスワード変更エラーが発生しました');
+    });
+});
+</script>
+{% endblock %}

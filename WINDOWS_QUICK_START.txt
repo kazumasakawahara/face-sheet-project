@@ -1,0 +1,41 @@
+Windows Quick Start Guide
+========================
+
+If you're getting encoding errors with .bat files, use .cmd files instead:
+
+STEP 1: Install Python libraries
+---------------------------------
+Double-click: install_libs.cmd
+
+STEP 2: Start the server  
+-------------------------
+Double-click: start_app.cmd
+
+STEP 3: Access the application
+------------------------------
+Open browser: http://localhost:5000
+
+Alternative: One-step setup
+===========================
+Double-click: quick_start.cmd
+(This does everything in one step)
+
+Troubleshooting
+===============
+1. If Python is not found:
+   - Install Python from https://www.python.org/
+   - During installation, check "Add Python to PATH"
+
+2. If packages fail to install:
+   - Check internet connection
+   - Try running Command Prompt as Administrator
+
+3. If server won't start:
+   - Check if port 5000 is already in use
+   - Try restarting your computer
+
+Files you can use:
+==================
+install_libs.cmd  - Install Python packages only
+start_app.cmd     - Start the server (after packages are installed)  
+quick_start.cmd   - Do everything in one step

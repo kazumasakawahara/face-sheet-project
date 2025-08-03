@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}サーバーエラー - フェイスシート管理システム{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="error-page text-center">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-triangle fa-5x text-danger"></i>
+                </div>
+                
+                <h1 class="error-code">500</h1>
+                <h2 class="error-title">サーバーエラーが発生しました</h2>
+                
+                <p class="error-description">
+                    申し訳ございません。サーバー内部でエラーが発生しました。<br>
+                    しばらく時間をおいてから再度お試しください。<br>
+                    問題が継続する場合は、システム管理者にお問い合わせください。
+                </p>
+                
+                <div class="error-actions">
+                    <button onclick="window.location.reload()" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> ページを再読み込み
+                    </button>
+                    
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> ホームに戻る
+                    </a>
+                </div>
+                
+                {% if current_user.is_authenticated and current_user.has_permission('admin') %}
+                <div class="error-admin-info mt-4">
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-tools"></i> 管理者向け情報</h6>
+                        <ul class="mb-0 text-start">
+                            <li>エラーログを確認してください</li>
+                            <li>データベース接続状況を確認してください</li>
+                            <li>必要に応じてアプリケーションを再起動してください</li>
+                            {% if error_id %}
+                            <li>エラーID: <code>{{ error_id }}</code></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="error-help mt-4">
+                    <h5>緊急時の対応</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-database text-warning"></i> データ保護</h6>
+                            <p class="small text-muted">
+                                入力中のデータは可能な限り自動保存されています。<br>
+                                ページを再読み込みする前に、ブラウザのバックボタンで戻れるか確認してください。
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-phone text-info"></i> サポート</h6>
+                            <p class="small text-muted">
+                                緊急時は以下にお問い合わせください：<br>
+                                <strong>システム管理者</strong><br>
+                                （内線：XXXX）
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    padding: 50px 0;
+}
+
+.error-icon {
+    margin-bottom: 30px;
+}
+
+.error-code {
+    font-size: 6rem;
+    font-weight: bold;
+    color: #dc3545;
+    margin-bottom: 20px;
+}
+
+.error-title {
+    color: #343a40;
+    margin-bottom: 20px;
+}
+
+.error-description {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.error-actions {
+    margin-bottom: 40px;
+}
+
+.error-actions .btn {
+    margin: 0 10px;
+}
+
+.error-admin-info {
+    border-top: 1px solid #dee2e6;
+    padding-top: 20px;
+}
+
+.error-help {
+    padding-top: 20px;
+    border-top: 1px solid #dee2e6;
+}
+
+.error-help h5 {
+    color: #495057;
+    margin-bottom: 20px;
+}
+
+.error-help h6 {
+    color: #495057;
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

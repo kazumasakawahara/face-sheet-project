@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(python:*)",
+      "Bash(chmod:*)",
+      "Bash(ls:*)",
+      "Bash(source:*)",
+      "Bash(rm:*)",
+      "Bash(sudo apt:*)",
+      "Bash(sudo apt install:*)",
+      "Bash(pip3 install:*)",
+      "Bash(pkill:*)",
+      "Bash(ss:*)",
+      "Bash(curl:*)",
+      "Bash(hostname:*)",
+      "mcp__sequential-thinking__sequentialthinking",
+      "Bash(sqlite3:*)",
+      "Bash(pip install:*)",
+      "Bash(find:*)",
+      "Bash(claude-code config list)",
+      "Bash(npx:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(docker compose:*)",
+      "Bash(npm install:*)",
+      "Bash(npm search:*)",
+      "Bash(grep:*)",
+      "Bash(echo $VIRTUAL_ENV)",
+      "Bash(deactivate)",
+      "Bash(true)",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(volta list:*)",
+      "Bash(volta install:*)",
+      "Bash(export PATH=\"/home/kazumasa_kawahara/.nvm/versions/node/v18.20.8/bin:$PATH\")",
+      "Bash(timeout:*)",
+      "Bash(claude mcp add filesystem:*)",
+      "Bash(claude mcp add:*)",
+      "Bash(claude mcp:*)"
+    ],
+    "deny": []
+  }
+}

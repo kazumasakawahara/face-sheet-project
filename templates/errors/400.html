@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}不正なリクエスト - フェイスシート管理システム{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="error-page text-center">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-circle fa-5x text-warning"></i>
+                </div>
+                
+                <h1 class="error-code">400</h1>
+                <h2 class="error-title">不正なリクエストです</h2>
+                
+                <p class="error-description">
+                    {% if error_message %}
+                        {{ error_message }}
+                    {% else %}
+                        送信されたリクエストが正しくありません。<br>
+                        入力内容を確認して、再度お試しください。
+                    {% endif %}
+                </p>
+                
+                <div class="error-actions">
+                    <button onclick="window.history.back()" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> 前のページに戻る
+                    </button>
+                    
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> ホームに戻る
+                    </a>
+                </div>
+                
+                {% if error_id %}
+                <div class="error-id mt-4">
+                    <small class="text-muted">エラーID: {{ error_id }}</small>
+                </div>
+                {% endif %}
+                
+                <div class="error-help mt-4">
+                    <h5>よくある原因</h5>
+                    <ul class="text-start">
+                        <li>必須項目が入力されていない</li>
+                        <li>入力形式が正しくない（日付、メール等）</li>
+                        <li>ファイルサイズが大きすぎる</li>
+                        <li>無効な文字が含まれている</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    padding: 50px 0;
+}
+
+.error-icon {
+    margin-bottom: 30px;
+}
+
+.error-code {
+    font-size: 6rem;
+    font-weight: bold;
+    color: #ffc107;
+    margin-bottom: 20px;
+}
+
+.error-title {
+    color: #343a40;
+    margin-bottom: 20px;
+}
+
+.error-description {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.error-actions {
+    margin-bottom: 20px;
+}
+
+.error-actions .btn {
+    margin: 0 10px;
+}
+
+.error-id {
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.error-help {
+    padding-top: 20px;
+    border-top: 1px solid #dee2e6;
+}
+
+.error-help h5 {
+    color: #495057;
+    margin-bottom: 15px;
+}
+
+.error-help ul {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}
